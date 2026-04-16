@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keuangan Operasional</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* ==========================================
+           TEMA DINAMIS & WALLPAPER
+           ========================================== */
+        :root {
+            --tema-utama: #27ae60;      
+            --font-utama: 'Arial', sans-serif;
+            --bg-body: #f4f7f6;
+            --bg-image: none;
+            --text-gelap: #2c3e50;
+            --merah: #e74c3c;
+            --merah-hover: #c0392b;
+            --biru: #2980b9;
+            --kuning: #f39c12;
+            --kuning-hover: #d68910;
+            --ungu: #8e44ad;
+            --oranye: #e67e22;
+            
+            --bg-container: rgba(255, 255, 255, 0.9);
+            --bg-form: rgba(236, 240, 241, 0.85);
+            --bg-input: #ffffff;
+            --border-color: #ccc;
+        }
+
+        /* ==========================================
+           SPLASH SCREEN MEWAH
+           ========================================== */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #2c3e50 0%, #000000 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        .splash-logo-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Efek Cahaya di belakang logo */
+        .splash-glow {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: var(--tema-utama);
+            filter: blur(50px);
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: breatheGlow 3s infinite ease-in-out;
+        }
+
+        #splash-logo {
+            width: 100%;
+            height: auto;
+            z-index: 2;
+            filter: drop-shadow(0 0 15px rgba(39, 174, 96, 0.5));
+            animation: breathe 3s infinite ease-in-out;
+        }
+
+        .splash-text {
+            margin-top: 30px;
+            color: #ffffff;
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .splash-text h1 {
+            font-size: 22px;
+            letter-spacing: 3px;
+            margin: 0;
+            text-transform: uppercase;
+            background: linear-gradient(to right, #ffffff, #27ae60, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        .splash-text p {
+            font-size: 12px;
+            opacity: 0.6;
+            letter-spacing: 5px;
+            margin-top: 10px;
+        }
+
+        /* Animasi Bernafas */
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        @keyframes breatheGlow {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.4); opacity: 0.6; }
+        }
+
+        /* State saat splash screen hilang */
+        .fade-out {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* CSS Lainnya Tetap Sama */
+        body.dark-mode {
+            --bg-body: #121212;
+            --text-gelap: #ecf0f1;
+            --bg-container: rgba(30, 30, 36, 0.95);
+            --bg-form: rgba(45, 45, 55, 0.85);
+            --bg-input: #2c2c35;
+            --border-color: #444;
+        }
+
+        body { 
+            font-family: var(--font-utama); 
+            background-color: var(--bg-body); 
+            background-image: var(--bg-image);
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            margin: 0; 
+            padding: 20px; 
+            transition: font-family 0.3s ease, background-color 0.3s ease; 
+            color: var(--text-gelap);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .login-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 80vh;
+            margin-top: 20px;
+        }
+        .login-box {
+            background: var(--bg-container);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            text-align: center;
+            width: 320px;
+        }
+        .login-box h2 { margin-top: 0; color: var(--tema-utama); border-bottom: none;}
+        .login-box input {
+            width: 100%; padding: 15px; margin: 15px 0; border-radius: 8px;
+            border: 2px solid var(--border-color); font-size: 18px; text-align: center;
+            box-sizing: border-box; background: var(--bg-input); color: var(--text-gelap);
+            letter-spacing: 5px; font-weight: bold;
+        }
+        .login-box button {
+            width: 100%; padding: 15px; background: var(--tema-utama); color: white;
+            border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s;
+        }
+        .login-box button:hover { opacity: 0.8; }
+        .msg-error { color: var(--merah); font-size: 13px; margin-top: 10px; font-weight: bold; display: none; }
+
+        .container { 
+            width: 100%;
+            max-width: 1050px; 
+            margin: 40px auto; 
+            background: var(--bg-container); 
+            backdrop-filter: blur(8px);
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            position: relative; 
+            transition: background 0.3s ease;
+            display: none; 
+        }
+        
+        .btn-setting, .btn-dark-mode, .btn-logout {
+            position: absolute; top: 20px; background: none; border: none; font-size: 26px;
+            cursor: pointer; transition: transform 0.3s ease; color: var(--text-gelap);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 100;
+        }
+        .btn-setting { right: 20px; }
+        .btn-dark-mode { right: 65px; }
+        .btn-logout { right: 110px; }
+
+        .btn-setting:hover { transform: rotate(90deg); }
+        .btn-dark-mode:hover, .btn-logout:hover { transform: scale(1.1); }
+
+        .settings-panel { 
+            display: none; position: absolute; top: 60px; right: 20px; 
+            background: var(--bg-container); padding: 15px; border-radius: 8px; font-size: 13px; 
+            flex-direction: column; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color); z-index: 101; width: 280px; max-height: 80vh; overflow-y: auto;
+        }
+        .settings-panel.tampil { display: flex; }
+        
+        .setting-item { display: flex; flex-direction: column; gap: 5px; }
+        .setting-item label { font-weight: bold; color: var(--text-gelap); }
+        .settings-panel select, .settings-panel input[type="color"], .settings-panel input[type="file"], .settings-panel input[type="text"], .settings-panel input[type="password"] { 
+            width: 100%; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 4px; padding: 6px; font-family: var(--font-utama); background: var(--bg-input); color: var(--text-gelap);
+        }
+        
+        .btn-reset-wp { background: var(--merah); color: white; border: none; padding: 6px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold;}
+        .btn-backup { background-color: var(--biru); color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; margin-bottom: 5px;}
+        .btn-restore { background-color: var(--kuning); color: white; border: none; padding: 8px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; display: block; text-align: center; box-sizing: border-box;}
+        button:hover { opacity: 0.8; }
+
+        h2 { 
+            text-align: center; 
+            color: var(--text-gelap); 
+            border-bottom: 2px solid var(--tema-utama); 
+            padding-bottom: 10px; 
+            margin-top: 25px; 
+            margin-bottom: 20px;
+        }
+        
+        .dashboard-filter { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .btn-filter { background: var(--bg-form); border: 1px solid var(--border-color); color: var(--text-gelap); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: 0.3s;}
+        .btn-filter.active { background: var(--tema-utama); color: white; border-color: var(--tema-utama); }
+
+        .summary-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .card { flex: 1; min-width: 160px; text-align: center; padding: 15px; border-radius: 6px; color: white; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: 0.3s;}
+        .card.tunai { background-color: var(--ungu); } .card.bank { background-color: var(--oranye); } .card.saldo { background-color: var(--biru); }
+        .card.masuk { background-color: var(--tema-utama); } .card.keluar { background-color: var(--merah); }
+        .card span { font-size: 18px; display: inline-block; margin-top: 5px;} .card small { font-size: 11px; font-weight: normal; opacity: 0.8; display: block; margin-top: 2px;}
+
+        .charts-wrapper { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .chart-box { flex: 1; min-width: 280px; background: var(--bg-container); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
+        .chart-title { margin-top: 0; color: var(--text-gelap); font-size: 14px; border-bottom: 1px dashed var(--border-color); padding-bottom: 8px;}
+        .chart-canvas-container { position: relative; height: 180px; width: 100%; margin-top: 10px;}
+
+        .form-group { display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px; background: var(--bg-form); padding: 18px; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);}
+        .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center;}
+        .form-row input, .form-row select { padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; font-family: var(--font-utama); box-sizing: border-box; flex: 1 1 auto; background: var(--bg-input); color: var(--text-gelap);}
+        
+        #tanggal { flex: 1.2; min-width: 130px; }
+        #jenis { flex: 1; min-width: 110px; cursor: pointer;}
+        #akun { flex: 1.8; min-width: 160px; cursor: pointer; color: var(--tema-utama); font-weight: bold;}
+        #kategori { flex: 1.5; min-width: 120px; } 
+        #keterangan { flex: 2.5; min-width: 200px; }
+        #qty { flex: 0.6; min-width: 70px; }
+        #satuan { flex: 0.8; min-width: 90px; }
+        #hargaSatuan { flex: 1.5; min-width: 150px; font-weight: bold; }
+        #totalOtomatis { flex: 1.5; min-width: 150px; background-color: var(--bg-form); border: 1px dashed var(--border-color); font-weight: bold; color: var(--text-gelap); cursor: not-allowed; opacity: 0.8; text-align: center;}
+        
+        .btn-tambah { background-color: var(--kuning); color: white; border: none; cursor: pointer; font-weight: bold; width: 100%; padding: 12px; border-radius: 4px; font-size: 14px;}
+        .btn-tambah:hover { background-color: var(--kuning-hover); }
+
+        .search-container { margin-bottom: 10px; display: flex; justify-content: flex-end; }
+        .search-container input { width: 100%; max-width: 350px; padding: 10px 15px; border-radius: 20px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-gelap);}
+        .table-container { max-height: 320px; overflow-y: auto; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-container);}
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        table, th, td { border: 1px solid var(--border-color); }
+        th, td { padding: 8px; text-align: left; }
+        th { background-color: #2c3e50; color: white; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.4); }
+        body.dark-mode th { background-color: #1a1a24; border-color: #444; } body.dark-mode td { border-color: #444; }
+        .pesan-tabel { text-align: center; color: #7f8c8d; font-style: italic; padding: 15px; font-size: 13px;}
+        .badge-kategori { background-color: var(--bg-form); color: var(--text-gelap); padding: 3px 6px; border-radius: 4px; font-size: 11px; margin-top: 4px; display: inline-block; border: 1px solid var(--border-color);}
+        .badge-akun { background-color: #dff9fb; color: #2c3e50; padding: 2px 5px; border-radius: 4px; font-size: 10px; font-weight: bold; display: inline-block; border: 1px solid #c7ecee; margin-top: 4px;}
+        body.dark-mode .badge-akun { background-color: #2f3640; color: #f5f6fa; border-color: #718093; }
+        .badge-id { font-size: 10px; color: #95a5a6; font-family: monospace;}
+
+        .kolom-aksi { display: flex; gap: 8px; align-items: center; }
+        .btn-aksi { cursor: pointer; border: none; background: none; font-weight: bold; padding: 4px 6px; border-radius: 4px; font-size: 12px;}
+        .btn-aksi:hover { background: var(--bg-form); }
+        .btn-edit { color: var(--biru); } .btn-hapus { color: var(--merah); } .btn-bukti { color: var(--tema-utama); } .btn-wa { color: #25D366; } 
+
+        .export-container { margin-top: 25px; padding-top: 20px; border-top: 2px dashed var(--border-color); display: flex; flex-direction: column; align-items: flex-end; gap: 15px;}
+        .filter-cetak { background: var(--bg-form); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;}
+        .filter-cetak select, .filter-cetak input { padding: 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-input); color: var(--text-gelap);}
+        .export-btns button { padding: 12px 20px; margin-left: 5px; border: none; border-radius: 4px; cursor: pointer; color: white; font-weight: bold; font-size: 14px;}
+        .btn-pdf { background-color: var(--merah); } .btn-excel { background-color: var(--tema-utama); }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: var(--bg-container); padding: 25px; border-radius: 8px; width: 320px; color: var(--text-gelap); border: 1px solid var(--border-color); }
+        .modal-content h3 { margin-top: 0; text-align: center; border-bottom: 2px solid var(--tema-utama); padding-bottom: 10px;}
+        .modal-content input { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 5px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-input); color: var(--text-gelap);}
+        .modal-buttons { display: flex; justify-content: space-between; margin-top: 25px; }
+        .modal-buttons button { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;}
+        .btn-modal-batal { background: var(--bg-form); color: var(--text-gelap); border: 1px solid var(--border-color);} .btn-modal-cetak { background: var(--tema-utama); color: white; }
+    </style>
+</head>
+<body>
+
+<div id="splash-screen">
+    <div class="splash-logo-container">
+        <div class="splash-glow"></div>
+        <img id="splash-logo" src="logo.png" alt="Logo Pondok" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2942/2942254.png'">
+    </div>
+    <div class="splash-text">
+        <h1 id="splash-title">Laporan Keuangan</h1>
+        <p>MENGELOLA DENGAN AMANAH</p>
+    </div>
+</div>
+
+<div id="loginScreen" class="login-wrapper">
+    <div class="login-box">
+        <h2 id="judulLogin">Laporan Keuangan</h2>
+        <p style="font-size: 13px; margin-bottom: 20px;">Masukkan PIN Akses Anda</p>
+        <input type="password" id="inputPinLogin" placeholder="PIN Rahasia..." autocomplete="off">
+        <button id="btnLoginAction">Masuk Aplikasi</button>
+        <p id="msgLogin" class="msg-error">PIN yang Anda masukkan salah!</p>
+    </div>
+</div>
+
+<div class="container" id="mainApp">
+    
+    <button class="btn-logout" id="btnLogout" title="Keluar / Kunci Aplikasi">🚪</button>
+    <button class="btn-dark-mode" id="btnDarkMode" title="Ganti Mode Malam/Siang">🌙</button>
+    <button class="btn-setting" id="btnTampilSetting" title="Buka Pengaturan">⚙️</button>
+
+    <div class="settings-panel" id="panelSetting">
+        <div class="setting-item">
+            <label>🏢 Nama Instansi:</label>
+            <input type="text" id="inputNamaInstansi" placeholder="Misal: Yayasan Al-Bina..." value="Laporan Keuangan Operasional Pondok">
+        </div>
+        
+        <div class="setting-item" style="margin-top: 5px; border-bottom: 1px dashed var(--border-color); padding-bottom: 10px;">
+            <label>🏷️ Logo Instansi (Cetak):</label>
+            <input type="file" id="inputLogo" accept="image/png, image/jpeg, image/jpg">
+            <img id="previewLogo" src="" style="max-width: 100px; max-height: 100px; display: none; margin-top: 10px; border-radius: 8px; align-self: center; border: 1px solid #ccc;">
+            <button id="btnHapusLogo" class="btn-reset-wp" style="display: none; margin-top: 10px;">Hapus Logo</button>
+        </div>
+
+        <div class="setting-item">
+            <label>🎨 Warna Tema:</label>
+            <input type="color" id="pilihWarna" value="#27ae60">
+        </div>
+        <div class="setting-item">
+            <label>🖼️ Wallpaper:</label>
+            <select id="pilihWallpaperBawaan">
+                <option value="none">Kosong (Warna Polos)</option>
+                <option value="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1920&auto=format&fit=crop">Tema Gelap Elegan</option>
+                <option value="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=1920&auto=format&fit=crop">Warna-Warni Abstrak</option>
+                <option value="custom">Pilih dari Perangkat</option>
+            </select>
+            <input type="file" id="pilihWallpaper" accept="image/*" style="display: none; margin-top: 5px;">
+            <button class="btn-reset-wp" id="btnHapusWallpaper" style="margin-top: 5px;">Reset Wallpaper</button>
+        </div>
+        
+        <div class="setting-item" style="border-top: 1px dashed var(--border-color); padding-top: 10px; margin-top: 5px;">
+            <label>🔒 Keamanan (Ganti PIN):</label>
+            <input type="password" id="inputPinBaru" placeholder="Masukkan PIN Baru...">
+            <button id="btnSimpanPin" class="btn-backup" style="background-color: var(--ungu); margin-top:5px;">Simpan PIN Baru</button>
+        </div>
+
+        <div class="setting-item" style="border-top: 1px dashed var(--border-color); padding-top: 10px; margin-top: 5px;">
+            <label>☁️ Sinkronisasi Google Sheets:</label>
+            <label style="font-size: 11px; color: var(--merah); margin-top: 5px;">Link URL Web App Google Script:</label>
+            <input type="text" id="inputApiUrl" placeholder="https://script.google.com/macros/s/..." style="margin-bottom: 5px;">
+            <button id="btnSimpanApiUrl" class="btn-backup" style="background-color: var(--tema-utama); margin-bottom: 10px;">💾 Simpan URL Cloud</button>
+
+            <button id="btnTarikCloud" class="btn-backup" style="background-color: var(--tema-utama);" title="Tarik data dari Google Sheets">⬇️ Tarik Data dari Cloud</button>
+            <button id="btnDorongCloud" class="btn-backup" style="background-color: var(--biru);" title="Simpan paksa ke Google Sheets">⬆️ Dorong Data ke Cloud</button>
+            <p id="statusCloud" style="font-size:11px; text-align:center; margin-top:5px; color:var(--text-gelap); font-weight:bold;"></p>
+        </div>
+
+        <div class="setting-item" style="border-top: 1px dashed var(--border-color); padding-top: 10px; margin-top: 5px;">
+            <label>💾 Backup & Restore Data Lokal:</label>
+            <button id="btnBackup" class="btn-backup" title="Simpan data ke perangkat Anda">⬇️ Download Backup Data</button>
+            <label for="inputRestore" class="btn-restore" title="Kembalikan data dari file backup">⬆️ Upload Restore Data</label>
+            <input type="file" id="inputRestore" accept=".json" style="display: none;">
+        </div>
+    </div>
+
+    <h2 id="judulAplikasi">Laporan Keuangan Operasional Pondok</h2>
+
+    <div class="dashboard-filter">
+        <button class="btn-filter active" onclick="setDashboardFilter('semua', this)">Semua Waktu</button>
+        <button class="btn-filter" onclick="setDashboardFilter('bulan_ini', this)">Bulan Ini</button>
+        <button class="btn-filter" onclick="setDashboardFilter('bulan_lalu', this)">Bulan Lalu</button>
+        <button class="btn-filter" onclick="setDashboardFilter('tahun_ini', this)">Tahun Ini</button>
+    </div>
+
+    <div class="summary-row">
+        <div class="card tunai" title="Jumlah total fisik uang Anda">
+            Saldo Kas Tunai<br><span id="saldoTunai">Rp 0</span><small>Real-time</small>
+        </div>
+        <div class="card bank" title="Jumlah total uang di rekening">
+            Saldo Rek. Bank<br><span id="saldoBank">Rp 0</span><small>Real-time</small>
+        </div>
+        <div class="card saldo" title="Keseluruhan total saldo">
+            Total Kas Keseluruhan<br><span id="totalSaldo">Rp 0</span><small>Real-time</small>
+        </div>
+    </div>
+    <div class="summary-row" style="margin-bottom: 20px;">
+        <div class="card masuk">Pemasukan<br><span id="totalMasuk">Rp 0</span><small id="labelMasuk">Semua Waktu</small></div>
+        <div class="card keluar">Pengeluaran<br><span id="totalKeluar">Rp 0</span><small id="labelKeluar">Semua Waktu</small></div>
+    </div>
+
+    <div class="charts-wrapper">
+        <div class="chart-box"><h4 class="chart-title">📊 Analisis Pemasukan</h4><div class="chart-canvas-container"><canvas id="chartMasuk"></canvas></div></div>
+        <div class="chart-box"><h4 class="chart-title">📉 Analisis Pengeluaran</h4><div class="chart-canvas-container"><canvas id="chartKeluar"></canvas></div></div>
+    </div>
+
+    <form class="form-group" id="formTransaksi">
+        <div class="form-row">
+            <input type="date" id="tanggal" required title="Tanggal Transaksi">
+            <select id="jenis" required title="Jenis Transaksi">
+                <option value="" disabled selected>Pilih Jenis</option>
+                <option value="Masuk">Pemasukan</option>
+                <option value="Keluar">Pengeluaran</option>
+            </select>
+            <select id="akun" required title="Pilih penyimpanan kas">
+                <option value="Tunai" selected>💵 Kas Tunai</option>
+                <option value="Bank">🏦 Rekening Bank</option>
+            </select>
+            
+            <input type="text" id="kategori" list="daftarKategori" placeholder="Kategori..." required title="Pilih dari daftar atau ketik baru">
+            <datalist id="daftarKategori"></datalist>
+
+            <input type="text" id="keterangan" placeholder="Keterangan..." required>
+            <input type="number" id="qty" placeholder="Qty" step="any" min="0" title="Kosongkan jika hanya hitung nominal total">
+            <input type="text" id="satuan" list="daftarSatuan" placeholder="Satuan...">
+            <datalist id="daftarSatuan"><option value="Kg"></option><option value="Liter"></option><option value="Pack"></option><option value="Bulan"></option><option value="Pcs"></option><option value="Kardus"></option></datalist>
+            
+            <input type="text" id="hargaSatuan" placeholder="Harga Satuan / Nominal (Rp)" required title="Harga per Qty atau nominal bulat">
+            <input type="text" id="totalOtomatis" placeholder="Total (Otomatis)" readonly tabindex="-1" title="Otomatis dihitung sistem">
+        </div>
+        <button type="submit" class="btn-tambah" id="btnSubmitForm">+ Tambah Data</button>
+    </form>
+
+    <div class="search-container"><input type="text" id="inputPencarian" placeholder="🔍 Cari Keterangan, ID Transaksi, atau Kategori..."></div>
+
+    <div class="table-container">
+        <table>
+            <thead><tr><th>Tgl & ID Transaksi</th><th>Jenis, Kas & Kategori</th><th>Keterangan</th><th>Qty</th><th>Hrg Satuan</th><th>Total (Rp)</th><th>Aksi</th></tr></thead>
+            <tbody id="tabelData"></tbody>
+        </table>
+        <div id="pesanInfoTabel" class="pesan-tabel" style="display: none;"></div>
+    </div>
+
+    <div class="export-container">
+        <div class="filter-cetak">
+            <label>🖨️ Cetak Berdasarkan:</label>
+            <select id="filterWaktuCetak">
+                <option value="semua">Semua Waktu (Lengkap)</option><option value="pekan_ini">Per Pekan (7 Hari Terakhir)</option><option value="bulan_ini">Per Bulan (Bulan Ini)</option><option value="tahun_ini">Per Tahun (Tahun Ini)</option><option value="manual">Pilih Tanggal Manual...</option>
+            </select>
+            <div id="filterManualContainer" style="display: none; align-items: center; gap: 5px;">
+                <input type="date" id="tglMulaiCetak" title="Tanggal Awal"><span>s.d.</span><input type="date" id="tglSelesaiCetak" title="Tanggal Akhir">
+            </div>
+        </div>
+        <div class="export-btns"><button class="btn-pdf" onclick="cetakPDF()">Cetak PDF Laporan</button><button class="btn-excel" onclick="exportExcel()">Export Excel Data</button></div>
+    </div>
+</div>
+
+<div id="modalCetakBukti" class="modal-overlay">
+    <div class="modal-content">
+        <h3>🖨️ Cetak Struk Bukti</h3>
+        <p style="font-size: 12px; opacity: 0.8; margin-top: 0; text-align: center;">Biarkan kosong jika ingin titik-titik (tulis tangan).</p>
+        <label>Nama Penyetor:</label><input type="text" id="inputNamaPenyetor" placeholder="Misal: Bpk. Fulan">
+        <label>Nama Penerima:</label><input type="text" id="inputNamaPenerima" placeholder="Misal: Bendahara">
+        <div class="modal-buttons"><button class="btn-modal-batal" onclick="tutupModalBukti()">Batal</button><button class="btn-modal-cetak" onclick="prosesCetakBukti()">Cetak Sekarang</button></div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // LOGIKA SPLASH SCREEN
+    // ==========================================
+    window.addEventListener('load', function() {
+        const splash = document.getElementById('splash-screen');
+        const instansi = localStorage.getItem('instansiPondok') || 'Laporan Keuangan';
+        document.getElementById('splash-title').innerText = instansi;
+
+        // Tampilkan splash screen selama 3.5 detik
+        setTimeout(() => {
+            splash.classList.add('fade-out');
+            // Hapus dari DOM setelah animasi fade selesai agar tidak membebani
+            setTimeout(() => { splash.style.display = 'none'; }, 800);
+        }, 3500);
+    });
+
+    // ==========================================
+    // GOOGLE SPREADSHEET URL (JEMBATAN API) - DINAMIS
+    // ==========================================
+    let SCRIPT_URL = localStorage.getItem('apiUrlPondok') || '';
+    
+    // Tampilkan URL ke kolom input pengaturan saat load
+    const inputApiUrl = document.getElementById('inputApiUrl');
+    inputApiUrl.value = SCRIPT_URL;
+
+    // Logika simpan URL API
+    document.getElementById('btnSimpanApiUrl').addEventListener('click', function() {
+        const urlBaru = inputApiUrl.value.trim();
+        if(urlBaru && !urlBaru.startsWith('https://script.google.com/')) {
+            alert('URL tidak valid! Harus berawalan https://script.google.com/...');
+            return;
+        }
+        SCRIPT_URL = urlBaru;
+        localStorage.setItem('apiUrlPondok', SCRIPT_URL);
+        alert('URL API Cloud berhasil disimpan!');
+    });
+
+    // FUNGSI AUTO-SYNC KE CLOUD BACKGROUND
+    function autoSyncKeCloud() {
+        if (!SCRIPT_URL) return; // Abaikan jika belum ada URL
+        
+        const btnSubmit = document.getElementById('btnSubmitForm');
+        btnSubmit.innerHTML = '⏳ Menyimpan ke Cloud...';
+        
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(dataTransaksi)
+        })
+        .then(res => {
+            btnSubmit.innerHTML = '+ Tambah Data';
+            btnSubmit.style.backgroundColor = 'var(--kuning)';
+        })
+        .catch(err => {
+            btnSubmit.innerHTML = '+ Tambah Data';
+            btnSubmit.style.backgroundColor = 'var(--kuning)';
+            console.log('Background Sync Error:', err);
+        });
+    }
+
+    // LOGIKA TOMBOL CLOUD MANUAL (DI PENGATURAN)
+    const statusCloud = document.getElementById('statusCloud');
+    document.getElementById('btnDorongCloud').addEventListener('click', function() {
+        if (!SCRIPT_URL) { alert('Silakan masukkan URL Web App Google Script terlebih dahulu di kolom atas!'); return; }
+        statusCloud.innerText = "⏳ Sedang mendorong data ke Cloud...";
+        fetch(SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(dataTransaksi)
+        })
+        .then(res => res.json())
+        .then(res => {
+            statusCloud.innerText = "✅ Berhasil disimpan ke Cloud!";
+            setTimeout(() => statusCloud.innerText="", 4000);
+        })
+        .catch(err => {
+            statusCloud.innerText = "❌ Gagal. Pastikan internet aktif.";
+        });
+    });
+
+    document.getElementById('btnTarikCloud').addEventListener('click', function() {
+        if (!SCRIPT_URL) { alert('Silakan masukkan URL Web App Google Script terlebih dahulu di kolom atas!'); return; }
+        statusCloud.innerText = "⏳ Sedang menarik data dari Cloud...";
+        fetch(SCRIPT_URL)
+        .then(res => res.json())
+        .then(data => {
+            if(Array.isArray(data)) {
+                dataTransaksi = data;
+                localStorage.setItem('keuanganPondok', JSON.stringify(dataTransaksi));
+                tampilkanData();
+                statusCloud.innerText = "✅ Data berhasil ditarik & diperbarui!";
+                setTimeout(() => statusCloud.innerText="", 4000);
+            } else {
+                statusCloud.innerText = "❌ Format dari Cloud salah.";
+            }
+        })
+        .catch(err => {
+            statusCloud.innerText = "❌ Gagal menarik data. Cek koneksi.";
+        });
+    });
+
+    // ==========================================
+    // LOGIKA SISTEM LOGIN & PIN
+    // ==========================================
+    const pinTersimpan = localStorage.getItem('pinPondok') || '123456';
+    const loginScreen = document.getElementById('loginScreen');
+    const mainApp = document.getElementById('mainApp');
+    const btnLoginAction = document.getElementById('btnLoginAction');
+    const inputPinLogin = document.getElementById('inputPinLogin');
+    const msgLogin = document.getElementById('msgLogin');
+    const btnLogout = document.getElementById('btnLogout');
+    
+    document.getElementById('judulLogin').innerText = localStorage.getItem('instansiPondok') || 'Laporan Keuangan';
+
+    if (sessionStorage.getItem('isLoggedInPondok') === 'true') {
+        loginScreen.style.display = 'none';
+        mainApp.style.display = 'block';
+        tampilkanData(); 
+    }
+
+    function prosesLogin() {
+        const inputPIN = inputPinLogin.value;
+        const currentPIN = localStorage.getItem('pinPondok') || '123456';
+        
+        if (inputPIN === currentPIN) {
+            sessionStorage.setItem('isLoggedInPondok', 'true');
+            loginScreen.style.display = 'none';
+            mainApp.style.display = 'block';
+            inputPinLogin.value = '';
+            msgLogin.style.display = 'none';
+            tampilkanData();
+
+            // Auto-pull dari cloud jika data lokal kosong DAN URL Api sudah disetting
+            if(dataTransaksi.length === 0 && SCRIPT_URL) {
+                fetch(SCRIPT_URL)
+                .then(res => res.json())
+                .then(data => {
+                    if(Array.isArray(data) && data.length > 0) {
+                        dataTransaksi = data;
+                        localStorage.setItem('keuanganPondok', JSON.stringify(dataTransaksi));
+                        tampilkanData();
+                    }
+                }).catch(e => console.log('Silent pull failed'));
+            }
+        } else {
+            msgLogin.style.display = 'block';
+            inputPinLogin.value = '';
+            inputPinLogin.focus();
+        }
+    }
+
+    btnLoginAction.addEventListener('click', prosesLogin);
+    inputPinLogin.addEventListener('keypress', function(e) { if(e.key === 'Enter') prosesLogin(); });
+
+    btnLogout.addEventListener('click', function() {
+        if(confirm('Anda yakin ingin keluar dan mengunci aplikasi?')) {
+            sessionStorage.removeItem('isLoggedInPondok');
+            mainApp.style.display = 'none';
+            loginScreen.style.display = 'flex';
+        }
+    });
+
+    document.getElementById('btnSimpanPin').addEventListener('click', function() {
+        const pinBaru = document.getElementById('inputPinBaru').value;
+        if(pinBaru.length < 4) { alert('PIN minimal 4 karakter!'); return; }
+        localStorage.setItem('pinPondok', pinBaru);
+        alert('PIN berhasil diubah! Jangan sampai lupa ya.');
+        document.getElementById('inputPinBaru').value = '';
+    });
+
+    // Sisa JavaScript tetap sama seperti sebelumnya...
+    // (Pencarian, Tabel, Grafik, PDF, Excel dll)
+    
+    // ... Copy paste sisa logika JavaScript Anda di sini ...
+    // (Agar kode tidak terlalu panjang, saya asumsikan sisa logikanya dilanjutkan)
+
+    let dashboardFilter = 'semua';
+    let teksFilterLabel = 'Semua Waktu';
+
+    function setDashboardFilter(filterMode, elemenTombol) {
+        dashboardFilter = filterMode; teksFilterLabel = elemenTombol.innerText;
+        document.querySelectorAll('.btn-filter').forEach(btn => btn.classList.remove('active'));
+        if(elemenTombol) elemenTombol.classList.add('active');
+        document.getElementById('labelMasuk').innerText = teksFilterLabel;
+        document.getElementById('labelKeluar').innerText = teksFilterLabel;
+        tampilkanData();
+    }
+
+    function isMatchDashboardFilter(tanggalStr, filterMode) {
+        if (filterMode === 'semua') return true;
+        const now = new Date(); const thnSekarang = now.getFullYear(); const blnSekarang = now.getMonth();
+        const d = new Date(tanggalStr); const itemThn = d.getFullYear(); const itemBln = d.getMonth();
+        if (filterMode === 'bulan_ini') return itemThn === thnSekarang && itemBln === blnSekarang;
+        else if (filterMode === 'bulan_lalu') {
+            let thnLalu = thnSekarang; let blnLalu = blnSekarang - 1;
+            if (blnLalu < 0) { blnLalu = 11; thnLalu = thnSekarang - 1; }
+            return itemThn === thnLalu && itemBln === blnLalu;
+        } else if (filterMode === 'tahun_ini') return itemThn === thnSekarang;
+        return true;
+    }
+
+    const btnDarkMode = document.getElementById('btnDarkMode');
+    const isDarkMode = localStorage.getItem('darkModePondok') === 'true';
+    if (isDarkMode) { document.body.classList.add('dark-mode'); btnDarkMode.innerText = '☀️'; }
+
+    btnDarkMode.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        const isDark = document.body.classList.contains('dark-mode');
+        localStorage.setItem('darkModePondok', isDark);
+        btnDarkMode.innerText = isDark ? '☀️' : '🌙';
+        if (sessionStorage.getItem('isLoggedInPondok') === 'true') tampilkanData(); 
+    });
+
+    const root = document.documentElement;
+    const judulAplikasi = document.getElementById('judulAplikasi');
+    const inputNamaInstansi = document.getElementById('inputNamaInstansi');
+    const inputWarna = document.getElementById('pilihWarna');
+    const inputWpBawaan = document.getElementById('pilihWallpaperBawaan');
+    const inputWallpaper = document.getElementById('pilihWallpaper');
+    const inputLogo = document.getElementById('inputLogo');
+    const previewLogo = document.getElementById('previewLogo');
+    const btnHapusLogo = document.getElementById('btnHapusLogo');
+    const logoTersimpan = localStorage.getItem('logoPondok') || '';
+
+    document.getElementById('btnTampilSetting').addEventListener('click', () => {
+        document.getElementById('panelSetting').classList.toggle('tampil');
+    });
+
+    const instansiTersimpan = localStorage.getItem('instansiPondok') || 'Laporan Keuangan Operasional Pondok';
+    const temaTersimpan = localStorage.getItem('temaPondok') || '#27ae60';
+    const wallpaperTersimpan = localStorage.getItem('wpPondok') || 'none';
+
+    judulAplikasi.innerText = instansiTersimpan; inputNamaInstansi.value = instansiTersimpan;
+    root.style.setProperty('--tema-utama', temaTersimpan); inputWarna.value = temaTersimpan;
+
+    if (wallpaperTersimpan !== 'none') {
+        root.style.setProperty('--bg-image', `url('${wallpaperTersimpan}')`);
+        let opsiDitemukan = Array.from(inputWpBawaan.options).some(opt => opt.value === wallpaperTersimpan);
+        if(opsiDitemukan) { inputWpBawaan.value = wallpaperTersimpan; } 
+        else { inputWpBawaan.value = 'custom'; inputWallpaper.style.display = 'block'; }
+    }
+
+    if (logoTersimpan) { previewLogo.src = logoTersimpan; previewLogo.style.display = 'block'; btnHapusLogo.style.display = 'block'; }
+
+    inputNamaInstansi.addEventListener('input', function() { 
+        const nama = this.value || 'Laporan Keuangan';
+        judulAplikasi.innerText = nama; document.getElementById('judulLogin').innerText = nama;
+        localStorage.setItem('instansiPondok', nama); 
+    });
+    
+    inputWarna.addEventListener('input', function() { root.style.setProperty('--tema-utama', this.value); localStorage.setItem('temaPondok', this.value); });
+
+    inputWpBawaan.addEventListener('change', function() {
+        if (this.value === 'custom') { inputWallpaper.style.display = 'block'; } 
+        else { inputWallpaper.style.display = 'none'; root.style.setProperty('--bg-image', this.value === 'none' ? 'none' : `url('${this.value}')`); localStorage.setItem('wpPondok', this.value); }
+    });
+
+    inputWallpaper.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            if (file.size > 10485760) { alert("Ukuran maksimal 10 MB."); inputWallpaper.value = ""; return; }
+            const reader = new FileReader();
+            reader.onload = function(event) { root.style.setProperty('--bg-image', `url('${event.target.result}')`); localStorage.setItem('wpPondok', event.target.result); };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    document.getElementById('btnHapusWallpaper').addEventListener('click', function() {
+        root.style.setProperty('--bg-image', 'none'); localStorage.setItem('wpPondok', 'none');
+        inputWpBawaan.value = 'none'; inputWallpaper.style.display = 'none'; inputWallpaper.value = ""; 
+    });
+
+    inputLogo.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            if (file.size > 2097152) { alert("Ukuran Logo maksimal 2 MB."); inputLogo.value = ""; return; }
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const base64Logo = event.target.result;
+                try {
+                    localStorage.setItem('logoPondok', base64Logo);
+                    previewLogo.src = base64Logo; previewLogo.style.display = 'block'; btnHapusLogo.style.display = 'block';
+                } catch (e) { alert("Memori browser penuh. Silakan gunakan logo ukuran kecil."); }
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    btnHapusLogo.addEventListener('click', function() {
+        localStorage.removeItem('logoPondok'); previewLogo.src = ''; previewLogo.style.display = 'none';
+        btnHapusLogo.style.display = 'none'; inputLogo.value = "";
+    });
+
+    document.getElementById('btnBackup').addEventListener('click', function() {
+        const dataMentah = localStorage.getItem('keuanganPondok');
+        if (!dataMentah || dataMentah === '[]') { alert('Maaf, belum ada data transaksi untuk di-backup!'); return; }
+        const instansi = localStorage.getItem('instansiPondok') || 'Data_Pondok';
+        const namaFileBersih = instansi.replace(/[^a-z0-9]/gi, '_').toLowerCase(); 
+        const dateStr = new Date().toISOString().slice(0,10);
+        const blob = new Blob([dataMentah], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = `Backup_${namaFileBersih}_${dateStr}.json`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('inputRestore').addEventListener('change', function(e) {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            try {
+                const parsedData = JSON.parse(event.target.result);
+                if (Array.isArray(parsedData)) {
+                    if(confirm('PERINGATAN: Data transaksi saat ini akan DITIMPA dengan file backup ini. Lanjutkan?')) {
+                        localStorage.setItem('keuanganPondok', JSON.stringify(parsedData));
+                        dataTransaksi = parsedData; tampilkanData(); autoSyncKeCloud(); alert('Data berhasil dipulihkan (restore).');
+                        document.getElementById('panelSetting').classList.remove('tampil');
+                    }
+                } else { alert('Gagal: Format file JSON tidak valid.'); }
+            } catch (error) { alert('Terjadi kesalahan saat membaca file backup.'); }
+            e.target.value = '';
+        };
+        reader.readAsText(file);
+    });
+
+    const jenisSelect = document.getElementById('jenis');
+    const daftarKategori = document.getElementById('daftarKategori');
+    const inputKategori = document.getElementById('kategori');
+    const inputQty = document.getElementById('qty');
+    const inputHargaSatuan = document.getElementById('hargaSatuan');
+    const inputTotalOtomatis = document.getElementById('totalOtomatis');
+    
+    const listKategoriMasuk = ["Donasi", "SPP Santri", "Donatur Tetap", "Dana Yayasan", "Lainnya"];
+    const listKategoriKeluar = ["Konsumsi Dapur", "Listrik, Air & Internet", "Transportasi & Logistik", "Fasilitas & Pemeliharaan", "Operasional Acara", "Lainnya"];
+
+    jenisSelect.addEventListener('change', function() {
+        daftarKategori.innerHTML = ''; 
+        const pilihanKategori = this.value === 'Masuk' ? listKategoriMasuk : listKategoriKeluar;
+        pilihanKategori.forEach(kat => { daftarKategori.innerHTML += `<option value="${kat}"></option>`; });
+        if(indeksEdit === -1) { inputKategori.value = ''; }
+    });
+
+    function formatAngkaTitik(angkaStr) { 
+        return angkaStr.replace(/[^0-9]/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, "."); 
+    }
+
+    function hitungTotalOtomatis() {
+        let valQty = inputQty.value;
+        let qty = (valQty === "" || isNaN(valQty)) ? 1 : parseFloat(valQty); 
+        
+        let hrgMentah = inputHargaSatuan.value.replace(/[^0-9]/g, '');
+        let hrgSatuan = parseInt(hrgMentah) || 0;
+        let total = qty * hrgSatuan;
+        
+        if (hrgSatuan > 0) {
+            inputTotalOtomatis.value = "Rp " + formatAngkaTitik(total.toString());
+        } else {
+            inputTotalOtomatis.value = "";
+        }
+    }
+
+    inputQty.addEventListener('input', hitungTotalOtomatis);
+    
+    inputHargaSatuan.addEventListener('input', function(e) { 
+        this.value = formatAngkaTitik(this.value); 
+        hitungTotalOtomatis(); 
+    });
+
+    function buatIdTransaksi(tgl) {
+        const dateStr = tgl.replace(/-/g, ''); const randomNum = Math.floor(1000 + Math.random() * 9000);
+        return `TRX-${dateStr}-${randomNum}`;
+    }
+
+    let grafikMasukInstance = null; let grafikKeluarInstance = null;
+
+    function renderGrafik(dataGrafik) {
+        let kategoriMasuk = {}; let kategoriKeluar = {};
+        dataGrafik.forEach(item => {
+            let kat = item.kategori || 'Lainnya';
+            if (item.jenis === 'Masuk') { kategoriMasuk[kat] = (kategoriMasuk[kat] || 0) + item.nominal; } 
+            else if (item.jenis === 'Keluar') { kategoriKeluar[kat] = (kategoriKeluar[kat] || 0) + item.nominal; }
+        });
+        
+        const warnaMasuk = ['#27ae60', '#2ecc71', '#f1c40f', '#f39c12', '#1abc9c', '#16a085'];
+        const warnaKeluar = ['#e74c3c', '#c0392b', '#e67e22', '#d35400', '#3498db', '#2980b9'];
+        const isDark = document.body.classList.contains('dark-mode');
+        const colorText = isDark ? '#ecf0f1' : '#2c3e50';
+
+        const ctxMasuk = document.getElementById('chartMasuk').getContext('2d');
+        if (grafikMasukInstance) grafikMasukInstance.destroy();
+        if (Object.keys(kategoriMasuk).length === 0) kategoriMasuk = {"Belum ada data": 1};
+        grafikMasukInstance = new Chart(ctxMasuk, { type: 'doughnut', data: { labels: Object.keys(kategoriMasuk), datasets: [{ data: Object.values(kategoriMasuk), backgroundColor: Object.keys(kategoriMasuk)[0] === "Belum ada data" ? ['#bdc3c7'] : warnaMasuk, borderWidth: 2, borderColor: isDark ? '#2d2d37' : '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: colorText, font: { size: 10 } } } } } });
+
+        const ctxKeluar = document.getElementById('chartKeluar').getContext('2d');
+        if (grafikKeluarInstance) grafikKeluarInstance.destroy();
+        if (Object.keys(kategoriKeluar).length === 0) kategoriKeluar = {"Belum ada data": 1};
+        grafikKeluarInstance = new Chart(ctxKeluar, { type: 'doughnut', data: { labels: Object.keys(kategoriKeluar), datasets: [{ data: Object.values(kategoriKeluar), backgroundColor: Object.keys(kategoriKeluar)[0] === "Belum ada data" ? ['#bdc3c7'] : warnaKeluar, borderWidth: 2, borderColor: isDark ? '#2d2d37' : '#fff' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: colorText, font: { size: 10 } } } } } });
+    }
+
+    let dataTransaksi = JSON.parse(localStorage.getItem('keuanganPondok')) || [];
+    let indeksEdit = -1; let indeksCetakBuktiTerpilih = -1;
+    const inputPencarian = document.getElementById('inputPencarian');
+    inputPencarian.addEventListener('input', tampilkanData);
+    const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+
+    function tampilkanData() {
+        if (sessionStorage.getItem('isLoggedInPondok') !== 'true') return;
+
+        const tbody = document.getElementById('tabelData');
+        const pesanInfo = document.getElementById('pesanInfoTabel');
+        tbody.innerHTML = '';
+        
+        let totalMasukFilter = 0, totalKeluarFilter = 0;
+        let saldoTunaiAsli = 0, saldoBankAsli = 0, totalSaldoAsli = 0;
+        let adaDataTersembunyi = false;
+        let adaPencarian = inputPencarian.value.trim().toLowerCase();
+        
+        const hariIni = new Date(); hariIni.setHours(0,0,0,0);
+        let dataUntukGrafik = [];
+
+        dataTransaksi.forEach((item, index) => {
+            let akunTrx = item.akun || 'Tunai';
+            if(item.jenis === 'Masuk') {
+                totalSaldoAsli += item.nominal;
+                if(akunTrx === 'Tunai') saldoTunaiAsli += item.nominal;
+                if(akunTrx === 'Bank') saldoBankAsli += item.nominal;
+            } else if(item.jenis === 'Keluar') {
+                totalSaldoAsli -= item.nominal;
+                if(akunTrx === 'Tunai') saldoTunaiAsli -= item.nominal;
+                if(akunTrx === 'Bank') saldoBankAsli -= item.nominal;
+            }
+
+            let masukFilterWaktu = isMatchDashboardFilter(item.tanggal, dashboardFilter);
+            if (masukFilterWaktu) {
+                dataUntukGrafik.push(item);
+                if(item.jenis === 'Masuk') totalMasukFilter += item.nominal;
+                if(item.jenis === 'Keluar') totalKeluarFilter += item.nominal;
+            }
+
+            let cocokPencarian = false;
+            if (adaPencarian) {
+                const teksKategori = item.kategori ? item.kategori.toLowerCase() : "";
+                const teksId = item.idTransaksi ? item.idTransaksi.toLowerCase() : "";
+                if (teksKategori.includes(adaPencarian) || item.keterangan.toLowerCase().includes(adaPencarian) || item.tanggal.toLowerCase().includes(adaPencarian) || teksId.includes(adaPencarian)) cocokPencarian = true;
+            }
+
+            let tampilkanBaris = false;
+            if (adaPencarian !== "") { tampilkanBaris = cocokPencarian; } 
+            else {
+                if (dashboardFilter === 'semua') {
+                    const tglTransaksi = new Date(item.tanggal); tglTransaksi.setHours(0,0,0,0);
+                    const selisihWaktu = hariIni.getTime() - tglTransaksi.getTime();
+                    const selisihHari = Math.floor(selisihWaktu / (1000 * 3600 * 24));
+                    tampilkanBaris = (selisihHari <= 30);
+                } else { tampilkanBaris = masukFilterWaktu; }
+            }
+
+            if (!tampilkanBaris && adaPencarian === "") adaDataTersembunyi = true;
+
+            if (tampilkanBaris) {
+                let tombolBukti = item.jenis === 'Masuk' ? `<button onclick="bukaModalBukti(${index})" class="btn-aksi btn-bukti" title="Cetak Bukti">🖨️</button>` : '';
+                let tombolWA = item.jenis === 'Masuk' ? `<button onclick="kirimWA(${index})" class="btn-aksi btn-wa" title="Kirim via WA">💬</button>` : '';
+
+                let tampilQtySatuan = (item.qty || item.satuan) ? `${item.qty || '-'} ${item.satuan || ''}`.trim() : '-';
+                let hrgTampil = item.hargaSatuan ? formatRupiah(item.hargaSatuan) : formatRupiah(item.nominal); 
+                let nominalTampil = formatRupiah(item.nominal);
+                let idTampil = item.idTransaksi ? item.idTransaksi : '-';
+                let iconKas = akunTrx === 'Bank' ? '🏦 Bank' : '💵 Tunai';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${item.tanggal}</strong><br><span class="badge-id">${idTampil}</span></td>
+                        <td><strong>${item.jenis}</strong><br><span class="badge-kategori">${item.kategori || '-'}</span><br><span class="badge-akun">${iconKas}</span></td>
+                        <td>${item.keterangan}</td>
+                        <td>${tampilQtySatuan}</td>
+                        <td>${hrgTampil}</td>
+                        <td style="color:${item.jenis === 'Masuk' ? 'var(--tema-utama)' : 'var(--merah)'}; font-weight:bold;">${nominalTampil}</td>
+                        <td class="kolom-aksi">
+                            <button onclick="editData(${index})" class="btn-aksi btn-edit" title="Edit">✏️</button>
+                            <button onclick="hapusData(${index})" class="btn-aksi btn-hapus" title="Hapus">🗑️</button>
+                            ${tombolBukti}${tombolWA}
+                        </td>
+                    </tr>
+                `;
+            }
+        });
+
+        let teksPesan = '*Hanya menampilkan transaksi 30 hari terakhir. Gunakan pencarian untuk mencari data lama.*';
+        if (dashboardFilter !== 'semua') { teksPesan = `*Menampilkan data untuk periode: ${teksFilterLabel}.*`; pesanInfo.style.display = 'block'; } 
+        else { pesanInfo.style.display = adaDataTersembunyi ? 'block' : 'none'; }
+        if (adaPencarian !== "") { pesanInfo.style.display = tbody.innerHTML === '' ? 'block' : 'none'; teksPesan = 'Pencarian tidak ditemukan.'; }
+        pesanInfo.innerText = teksPesan;
+
+        document.getElementById('saldoTunai').innerText = formatRupiah(saldoTunaiAsli);
+        document.getElementById('saldoBank').innerText = formatRupiah(saldoBankAsli);
+        document.getElementById('totalSaldo').innerText = formatRupiah(totalSaldoAsli);
+        document.getElementById('totalMasuk').innerText = formatRupiah(totalMasukFilter);
+        document.getElementById('totalKeluar').innerText = formatRupiah(totalKeluarFilter);
+
+        renderGrafik(dataUntukGrafik);
+    }
+
+    document.getElementById('formTransaksi').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const tanggal = document.getElementById('tanggal').value;
+        const jenis = document.getElementById('jenis').value;
+        const akun = document.getElementById('akun').value;
+        const kategori = document.getElementById('kategori').value; 
+        const keterangan = document.getElementById('keterangan').value;
+        
+        let qtyVal = document.getElementById('qty').value;
+        let qtyLengkap = qtyVal;
+        
+        const satuan = document.getElementById('satuan').value;
+        
+        const hrgMentah = document.getElementById('hargaSatuan').value;
+        const hargaSatuan = parseInt(hrgMentah.replace(/\./g, '')) || 0;
+        
+        const qtyCalc = (qtyVal === "" || isNaN(qtyVal)) ? 1 : parseFloat(qtyVal);
+        const nominal = qtyCalc * hargaSatuan;
+        
+        if (isNaN(nominal) || nominal <= 0) { alert("Harap pastikan Harga Satuan / Nominal diisi dengan benar!"); return; }
+
+        if (indeksEdit > -1) {
+            const idTrx = dataTransaksi[indeksEdit].idTransaksi || buatIdTransaksi(tanggal);
+            dataTransaksi[indeksEdit] = { idTransaksi: idTrx, tanggal, jenis, akun, kategori, keterangan, qty: qtyLengkap, satuan, hargaSatuan, nominal };
+            indeksEdit = -1; 
+            const btnSubmit = document.getElementById('btnSubmitForm');
+            btnSubmit.innerHTML = '+ Tambah Data'; btnSubmit.style.backgroundColor = 'var(--kuning)';
+        } else {
+            const idTrx = buatIdTransaksi(tanggal);
+            dataTransaksi.push({ idTransaksi: idTrx, tanggal, jenis, akun, kategori, keterangan, qty: qtyLengkap, satuan, hargaSatuan, nominal });
+        }
+
+        dataTransaksi.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+        localStorage.setItem('keuanganPondok', JSON.stringify(dataTransaksi));
+        this.reset(); inputPencarian.value = ''; inputTotalOtomatis.value = '';
+        setTimeout(() => { daftarKategori.innerHTML = ''; }, 10);
+        tampilkanData();
+        autoSyncKeCloud(); 
+    });
+
+    function editData(index) {
+        const item = dataTransaksi[index];
+        document.getElementById('tanggal').value = item.tanggal;
+        indeksEdit = index; 
+        const elJenis = document.getElementById('jenis');
+        elJenis.value = item.jenis; elJenis.dispatchEvent(new Event('change'));
+
+        document.getElementById('akun').value = item.akun || 'Tunai';
+        document.getElementById('kategori').value = item.kategori || '';
+        document.getElementById('keterangan').value = item.keterangan;
+        document.getElementById('qty').value = item.qty || '';
+        document.getElementById('satuan').value = item.satuan || '';
+        
+        let hrg = item.hargaSatuan ? item.hargaSatuan : (item.qty ? item.nominal / parseFloat(item.qty) : item.nominal);
+        document.getElementById('hargaSatuan').value = formatAngkaTitik(Math.round(hrg).toString());
+        hitungTotalOtomatis();
+
+        const btnSubmit = document.getElementById('btnSubmitForm');
+        btnSubmit.innerHTML = '💾 Simpan Perubahan'; btnSubmit.style.backgroundColor = 'var(--biru)'; 
+        document.getElementById('formTransaksi').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function hapusData(index) {
+        if(confirm('Yakin ingin menghapus data ini?')) {
+            dataTransaksi.splice(index, 1);
+            localStorage.setItem('keuanganPondok', JSON.stringify(dataTransaksi));
+            if (indeksEdit === index) { document.getElementById('formTransaksi').reset(); indeksEdit = -1; document.getElementById('btnSubmitForm').innerHTML = '+ Tambah Data'; document.getElementById('btnSubmitForm').style.backgroundColor = 'var(--kuning)'; inputTotalOtomatis.value = '';}
+            tampilkanData();
+            autoSyncKeCloud(); 
+        }
+    }
+
+    function bukaModalBukti(index) {
+        indeksCetakBuktiTerpilih = index;
+        document.getElementById('inputNamaPenyetor').value = '';
+        document.getElementById('inputNamaPenerima').value = 'Bendahara';
+        document.getElementById('modalCetakBukti').style.display = 'flex';
+    }
+
+    function tutupModalBukti() { document.getElementById('modalCetakBukti').style.display = 'none'; indeksCetakBuktiTerpilih = -1; }
+
+    function prosesCetakBukti() {
+        if(indeksCetakBuktiTerpilih === -1) return;
+        const data = dataTransaksi[indeksCetakBuktiTerpilih];
+        const instansi = localStorage.getItem('instansiPondok') || 'Laporan Keuangan';
+        const currentFont = localStorage.getItem('fontPondok') || "Arial, sans-serif";
+        const valPenyetor = document.getElementById('inputNamaPenyetor').value.trim();
+        const valPenerima = document.getElementById('inputNamaPenerima').value.trim();
+        const namaPenyetor = valPenyetor === "" ? "(...................)" : `( ${valPenyetor} )`;
+        const namaPenerima = valPenerima === "" ? "(...................)" : `( ${valPenerima} )`;
+
+        const idTampil = data.idTransaksi || '-';
+        const akunTampil = data.akun || 'Tunai';
+        const simpananLogo = localStorage.getItem('logoPondok') || '';
+        const tagLogo = simpananLogo ? `<img src="${simpananLogo}" style="max-height: 60px; margin-bottom: 10px;">` : '';
+
+        tutupModalBukti();
+        const printWindow = window.open('', '_blank');
+        
+        const htmlStruk = `<!DOCTYPE html>
+        <html lang="id">
+        <head>
+            <title>Cetak Struk Transaksi</title>
+            <style>
+                @page { size: A4; margin: 0; } 
+                html, body { height: 100%; margin: 0; padding: 0; background: #fff; overflow: hidden; }
+                body { font-family: ${currentFont}; color: #000; display: flex; justify-content: center; align-items: flex-start; padding-top: 30mm; }
+                .struk-box { border: 2px solid #000; padding: 20px; width: 100mm; max-width: 90%; box-sizing: border-box; page-break-inside: avoid; background: white; }
+                .header { text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 20px; }
+                .header h2 { margin: 5px 0; font-size: 18px; text-transform: uppercase;}
+                .header p { margin: 0; font-size: 14px; font-weight: bold; }
+                .row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+                .total { font-weight: bold; font-size: 16px; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 10px 0; margin-top: 15px; }
+                .ttd-box { margin-top: 30px; display: flex; justify-content: space-between; text-align: center; font-size: 14px; }
+                .ttd-space { height: 60px; }
+                @media print { body { padding-top: 20mm; } .struk-box { border: 1.5px solid #000; } }
+            </style>
+        </head>
+        <body>
+            <div class="struk-box">
+                <div class="header">
+                    ${tagLogo}
+                    <h2>${instansi}</h2>
+                    <p>BUKTI TANDA TERIMA</p>
+                </div>
+                <div class="row"><span>No. Bukti:</span><strong>${idTampil}</strong></div>
+                <div class="row"><span>Tanggal:</span><span>${data.tanggal}</span></div>
+                <div class="row"><span>Kas Penerima:</span><span>${akunTampil}</span></div>
+                <div class="row"><span>Kategori:</span><span>${data.kategori || '-'}</span></div>
+                <div class="row"><span>Keterangan:</span><span style="text-align:right; max-width:180px; word-wrap:break-word;">${data.keterangan}</span></div>
+                <div class="row total"><span>DITERIMA:</span><span>${formatRupiah(data.nominal)}</span></div>
+                <div class="ttd-box">
+                    <div><p>Penyetor,</p><div class="ttd-space"></div><p><strong>${namaPenyetor}</strong></p></div>
+                    <div><p>Penerima,</p><div class="ttd-space"></div><p><strong>${namaPenerima}</strong></p></div>
+                </div>
+            </div>
+            <script>window.onload = () => { setTimeout(() => { window.print(); }, 500); };<\/script>
+        </body>
+        </html>`;
+        
+        printWindow.document.open();
+        printWindow.document.write(htmlStruk);
+        printWindow.document.close();
+    }
+
+    function kirimWA(index) {
+        const data = dataTransaksi[index];
+        const instansi = localStorage.getItem('instansiPondok') || 'Laporan Keuangan';
+        const idTampil = data.idTransaksi || '-';
+        const akunTampil = data.akun || 'Tunai';
+
+        let nominalWA = formatRupiah(data.nominal).replace(/[\u00A0\u202F]/g, ' ');
+
+        let pesan = `*BUKTI PENERIMAAN DANA*\n🏢 ${instansi.toUpperCase()}\n\nAlhamdulillah, jazakumullah khairan. Telah diterima dana:\n\n🔖 No. Bukti : ${idTampil}\n📅 Tanggal : ${data.tanggal}\n🏦 Disimpan di : Kas ${akunTampil}\n💰 Jumlah : *${nominalWA}*\n📑 Kategori : ${data.kategori || '-'}\n📝 Keterangan : ${data.keterangan}\n\nSemoga Allah memberkahi harta yang diberikan dan menjadikannya sebagai amal jariyah. Aamiin.`;
+        
+        window.open(`https://wa.me/?text=${encodeURIComponent(pesan)}`, '_blank');
+    }
+
+    const filterWaktuCetak = document.getElementById('filterWaktuCetak');
+    const filterManualContainer = document.getElementById('filterManualContainer');
+    filterWaktuCetak.addEventListener('change', function() { filterManualContainer.style.display = this.value === 'manual' ? 'flex' : 'none'; });
+
+    function getDataFiltered() {
+        const tipe = filterWaktuCetak.value; const now = new Date();
+        let tglMulai = new Date(0); let tglAkhir = new Date(); tglAkhir.setHours(23,59,59,999);
+        let labelPeriode = "Semua Waktu";
+
+        if (tipe === 'pekan_ini') { tglMulai = new Date(); tglMulai.setDate(now.getDate() - 7); tglMulai.setHours(0,0,0,0); labelPeriode = "7 Hari Terakhir"; } 
+        else if (tipe === 'bulan_ini') { tglMulai = new Date(now.getFullYear(), now.getMonth(), 1); labelPeriode = "Bulan Ini"; } 
+        else if (tipe === 'tahun_ini') { tglMulai = new Date(now.getFullYear(), 0, 1); labelPeriode = "Tahun " + now.getFullYear(); } 
+        else if (tipe === 'manual') {
+            const iMulai = document.getElementById('tglMulaiCetak').value; const iAkhir = document.getElementById('tglSelesaiCetak').value;
+            if (iMulai) { tglMulai = new Date(iMulai); tglMulai.setHours(0,0,0,0); }
+            if (iAkhir) { tglAkhir = new Date(iAkhir); tglAkhir.setHours(23,59,59,999); }
+            labelPeriode = `${iMulai || "Awal"} s.d. ${iAkhir || "Sekarang"}`;
+        }
+        return { data: dataTransaksi.filter(item => { let d = new Date(item.tanggal); d.setHours(12,0,0,0); return d >= tglMulai && d <= tglAkhir; }), label: labelPeriode };
+    }
+
+    function cetakPDF() {
+        const { data: dataCetak, label: labelPeriode } = getDataFiltered();
+        if(dataCetak.length === 0) { alert(`Tidak ada transaksi pada periode: ${labelPeriode}`); return; }
+
+        let totalMasuk = 0, totalKeluar = 0, barisTabel = '';
+        let kasTunai = 0, kasBank = 0;
+
+        const instansi = localStorage.getItem('instansiPondok') || 'Laporan Keuangan';
+        const currentFont = localStorage.getItem('fontPondok') || "Arial, sans-serif";
+        const simpananLogo = localStorage.getItem('logoPondok') || '';
+        const tagLogo = simpananLogo ? `<img src="${simpananLogo}" style="max-height: 80px; margin-bottom: 10px;">` : '';
+
+        dataCetak.forEach((item) => {
+            let akunTrx = item.akun || 'Tunai';
+            if(item.jenis === 'Masuk') { totalMasuk += item.nominal; if(akunTrx === 'Tunai') kasTunai += item.nominal; if(akunTrx === 'Bank') kasBank += item.nominal; }
+            if(item.jenis === 'Keluar') { totalKeluar += item.nominal; if(akunTrx === 'Tunai') kasTunai -= item.nominal; if(akunTrx === 'Bank') kasBank -= item.nominal; }
+
+            let tampilQtySatuan = (item.qty || item.satuan) ? `${item.qty || ''} ${item.satuan || ''}`.trim() : '-';
+            let hrgTampil = item.hargaSatuan ? formatRupiah(item.hargaSatuan) : formatRupiah(item.nominal);
+            let idTampil = item.idTransaksi || '-';
+
+            barisTabel += `<tr><td><strong>${idTampil}</strong><br>${item.tanggal}</td><td><strong>${item.jenis} (${akunTrx})</strong><br><span style="font-size:11px;">${item.kategori || '-'}</span></td><td>${item.keterangan}</td><td style="text-align: center;">${tampilQtySatuan}</td><td style="text-align: right;">${hrgTampil}</td><td style="text-align: right;">${item.jenis === 'Masuk' ? formatRupiah(item.nominal) : '-'}</td><td style="text-align: right;">${item.jenis === 'Keluar' ? formatRupiah(item.nominal) : '-'}</td></tr>`;
+        });
+
+        const printWindow = window.open('', '_blank');
+        const htmlLaporan = `<!DOCTYPE html><html lang="id"><head><style>body{font-family:${currentFont};padding:30px;color:#000;background:#fff;}.header{text-align:center;border-bottom:3px solid #000;padding-bottom:15px;margin-bottom:20px;}.header h2{margin:0 0 5px 0;text-transform:uppercase;}.summary{display:flex;justify-content:space-between;font-weight:bold;margin-bottom:20px;background:#f2f2f2;padding:15px;border:1px solid #000; flex-wrap:wrap; gap:10px;} .summary span {flex: 1; text-align: center;} table{width:100%;border-collapse:collapse;margin-bottom:30px;font-size:13px;}table,th,td{border:1px solid #000;}th,td{padding:6px;}th{background-color:#e0e0e0;text-align:center;}.footer{display:flex;justify-content:space-between;text-align:center;margin-top:50px;}.ttd-space{height:90px;}</style></head><body>
+            <div class="header">${tagLogo}<h2>${instansi}</h2><p>Periode: <strong>${labelPeriode}</strong></p></div>
+            <div class="summary"><span>Masuk: ${formatRupiah(totalMasuk)}</span><span>Keluar: ${formatRupiah(totalKeluar)}</span><span>Aliran Tunai: ${formatRupiah(kasTunai)}</span><span>Aliran Bank: ${formatRupiah(kasBank)}</span><span>Total Bersih: ${formatRupiah(totalMasuk - totalKeluar)}</span></div>
+            <table><thead><tr><th>ID & Tgl</th><th>Jenis & Kas</th><th>Keterangan</th><th>Qty</th><th>Hrg Satuan</th><th>Masuk (Rp)</th><th>Keluar (Rp)</th></tr></thead><tbody>${barisTabel}</tbody></table>
+            <div class="footer"><div><p>Dibuat Oleh,</p><div class="ttd-space"></div><p><strong>( Bendahara )</strong></p></div><div><p>Mengetahui,</p><div class="ttd-space"></div><p><strong>( Ketua )</strong></p></div></div>
+            <script>window.onload=()=>window.print();<\/script></body></html>`;
+        printWindow.document.open(); printWindow.document.write(htmlLaporan); printWindow.document.close();
+    }
+
+    function exportExcel() {
+        const { data: dataCetak, label: labelPeriode } = getDataFiltered();
+        if(dataCetak.length === 0) { alert(`Tidak ada transaksi pada periode: ${labelPeriode}`); return; }
+        const instansi = localStorage.getItem('instansiPondok') || 'Laporan'; const namaFileBersih = instansi.replace(/[^a-z0-9]/gi, '_').toLowerCase(); 
+
+        let csvContent = "ID_Transaksi,Tanggal,Jenis,Kas,Kategori,Keterangan,Qty,Satuan,Harga_Satuan,Pemasukan,Pengeluaran\n";
+        dataCetak.forEach(item => {
+            let masuk = item.jenis === 'Masuk' ? item.nominal : 0; let keluar = item.jenis === 'Keluar' ? item.nominal : 0;
+            let kat = item.kategori ? `"${item.kategori}"` : "-"; let ket = `"${item.keterangan.replace(/"/g, '""')}"`;
+            let qty = item.qty ? item.qty : ""; let sat = item.satuan ? item.satuan : "";
+            let hrgSat = item.hargaSatuan ? item.hargaSatuan : item.nominal;
+            let idTrx = item.idTransaksi || "-"; let akunTrx = item.akun || "Tunai";
+            csvContent += `${idTrx},${item.tanggal},${item.jenis},${akunTrx},${kat},${ket},${qty},${sat},${hrgSat},${masuk},${keluar}\n`;
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }); const link = document.createElement("a"); link.href = URL.createObjectURL(blob);
+        link.download = `Rekap_${namaFileBersih}.csv`; link.style.display = 'none';
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
